@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1118">
+<meta name="description" content="TRADE ECHO — личный торговый дневник">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>TRADE ECHO — торговый дневник</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#121c27;--panel2:#192635;--line:#263747;--muted:#91a2b3;--text:#eef4f8;--green:#55d69a;--red:#ff7777;--blue:#82b7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-weight:850;letter-spacing:2px;font-size:19px}.brand span{color:var(--green)}.tag{font-size:11px;color:var(--green);border:1px solid #28664d;border-radius:30px;padding:5px 9px}
+nav{display:flex;gap:7px;overflow:auto;padding-bottom:12px;margin-bottom:16px}
+nav button,.secondary{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 13px;white-space:nowrap}
+nav button.active{background:#1b3440;color:var(--text);border-color:#39745f}
+h1{font-size:25px;margin:8px 0 4px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 18px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{background:var(--green);color:#07130e;border:0;border-radius:10px;padding:11px 15px;font-weight:750}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:12px;color:var(--muted);display:grid;gap:5px}input,select,textarea{width:100%;background:#0d1620;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);min-width:0}
+.full{grid-column:1/-1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:24px}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#1e303d}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);margin-top:10px}.section{margin-top:14px}
+.rules{display:grid;gap:10px}.rule{background:var(--panel2);padding:12px;border-radius:10px;color:#d6e0e8}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.metric{font-size:22px}.wrap{padding:16px 12px 32px}}
+@media(max-width:390px){.metric{font-size:19px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">TRADE <span>ECHO</span></div><div class="tag">PERSONAL JOURNAL</div></header>
+<nav id="nav">
+<button class="active" data-tab="home">Главная</button><button data-tab="journal">Журнал</button><button data-tab="calendar">Календарь</button><button data-tab="analytics">Аналитика</button><button data-tab="rules">Дисциплина</button><button data-tab="settings">Настройки</button>
+</nav>
+<main>
+<section id="home">
+<h1>Торговый обзор</h1><p class="sub">Твои результаты и состояние дневника</p>
+<div class="grid">
+<div class="card"><div class="metric-label">Текущий баланс</div><div class="metric" id="balance">0 ₽</div></div>
+<div class="card"><div class="metric-label">Общий результат</div><div class="metric" id="profit">0 ₽</div></div>
+<div class="card"><div class="metric-label">Всего сделок</div><div class="metric" id="count">0</div></div>
+<div class="card"><div class="metric-label">Винрейт</div><div class="metric" id="winrate">0%</div></div>
+</div>
+<div class="cols">
+<div class="card"><div class="row"><h2>Последние сделки</h2><button class="secondary" data-go="journal">Весь журнал</button></div><div id="recent"></div></div>
+<div class="card"><h2>Быстрая запись</h2><form id="quickForm">
+<label>Дата<input name="date" type="date" required></label>
+<label>Актив / пара<input name="asset" placeholder="EUR/USD"></label>
+<label>Сумма сделки, ₽<input name="stake" type="number" min="0" step="0.01" placeholder="100" required></label>
+<label>Результат<select name="result"><option value="win">Победа</option><option value="loss">Убыток</option><option value="draw">Возврат</option></select></label>
+<label>Прибыль / убыток, ₽<input name="pnl" type="number" step="0.01" placeholder="80" required></label>
+<label>Время<input name="time" type="time"></label>
+<label class="full">Комментарий<input name="note" placeholder="Почему вошёл / что заметил"></label>
+<button class="btn full" type="submit">Сохранить сделку</button>
+</form><p class="hint">Запись сохраняется в памяти этого браузера на устройстве.</p></div>
+</div>
+</section>
+<section id="journal" class="hidden">
+<h1>Журнал сделок</h1><p class="sub">Полная история твоих записей</p>
+<div class="card"><div class="row"><h2>История</h2><span class="pill" id="journalCount">0 записей</span></div><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Время</th><th>Актив</th><th>Сумма</th><th>Итог</th><th>Результат</th><th></th></tr></thead><tbody id="tradeRows"></tbody></table></div><div id="journalEmpty" class="empty">Пока нет сделок. Добавь первую запись на главной.</div></div>
+</section>
+<section id="calendar" class="hidden">
+<h1>Календарь</h1><p class="sub">Сводка результатов по дням</p><div class="card"><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Сделок</th><th>Побед</th><th>Убытков</th><th>Итог</th></tr></thead><tbody id="days"></tbody></table></div><div id="daysEmpty" class="empty">Данные появятся после добавления сделок.</div></div>
+</section>
+<section id="analytics" class="hidden">
+<h1>Аналитика</h1><p class="sub">Статистика на основе записанных сделок</p><div class="grid">
+<div class="card"><div class="metric-label">Победы</div><div class="metric positive" id="wins">0</div></div>
+<div class="card"><div class="metric-label">Убытки</div><div class="metric negative" id="losses">0</div></div>
+<div class="card"><div class="metric-label">Средний результат</div><div class="metric" id="average">0 ₽</div></div>
+<div class="card"><div class="metric-label">Profit Factor</div><div class="metric" id="pf">—</div></div>
+</div><div class="card"><h2>Результат по дням</h2><div id="bars" class="rules"></div></div>
+</section>
+<section id="rules" class="hidden">
+<h1>Дисциплина</h1><p class="sub">Рабочие правила, которые помогают сохранять контроль</p>
+<div class="rules">
+<div class="rule">01 · Сначала сохранение капитала, а не погоня за прибылью.</div>
+<div class="rule">02 · Не более 3–5 сделок в день.</div>
+<div class="rule">03 · Не увеличивать сумму после убытка и не пытаться отыграться.</div>
+<div class="rule">04 · Нет понятного сигнала — нет сделки.</div>
+<div class="rule">05 · Записывать каждую сделку и причину входа.</div>
+<div class="rule">06 · После нарушения лимита остановить торговлю.</div>
+</div><p class="hint">Правила можно будет редактировать в следующей версии.</p>
+</section>
+<section id="settings" class="hidden">
+<h1>Настройки и данные</h1><p class="sub">Резервная копия и начальный баланс</p>
+<div class="card"><form id="settingsForm"><label>Начальный баланс, ₽<input id="startBalance" type="number" step="0.01" min="0"></label><div class="full actions"><button class="btn" type="submit">Сохранить баланс</button></div></form>
+<div class="section actions"><button class="btn secondary" id="export">Экспорт CSV</button><label class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center">Импорт JSON<input id="importFile" type="file" accept="application/json" hidden></label><button class="btn secondary" id="backup">Скачать резервную копию</button></div>
+<p class="hint">Важно: пока сайт хранит данные только в этом браузере. Не очищай данные браузера без резервной копии. Для синхронизации между устройствами позже подключим защищённую базу и вход по паролю.</p>
+</div>
+</section>
+</main>
+</div>
+<script src="app.js"></script>
+</body></html>
